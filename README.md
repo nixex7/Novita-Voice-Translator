@@ -4,11 +4,12 @@ An independent browser application for transcribing authorized media locally, th
 
 ## Current implementation
 
-**Stage 1 — local transcription prototype**
+**Stage 1 — local audio/video transcription prototype**
 - Responsive dark blue / violet interface.
-- User-selected audio files (browser-supported audio formats).
+- User-selected audio files and video containers supported by the bundled FFmpeg WebAssembly build.
 - Multilingual Whisper Tiny through Transformers.js and ONNX Runtime Web.
-- Browser-side decoding, mono conversion and resampling to 16 kHz.
+- For video, FFmpeg WebAssembly extracts the audio track locally; the original video file is retained for playback.
+- Audio decoding, mono conversion and resampling to 16 kHz in the browser.
 - Timestamped transcript segments where returned by Whisper.
 
 **Stage 2 — local translation prototype**
@@ -16,6 +17,8 @@ An independent browser application for transcribing authorized media locally, th
 - Multilingual M2M100 418M through Transformers.js.
 - Source and target language selection for English, Spanish, Japanese, Korean, Chinese, French and Portuguese.
 - Original and translated segments displayed side by side with their original timestamps.
+- Video player with original and translated subtitle overlays synchronized to playback time, plus independent visibility toggles.
+- The complete translation is prepared before video playback; the original video audio is never replaced or dubbed.
 - No translation API key or hosted inference backend.
 
 The translation model is downloaded on first use (the selected quantized model files are roughly 344 MB). Model download size, RAM use and speed depend on the user's device and browser cache. The source language must currently be selected explicitly; automatic language detection is not yet connected to translation.
@@ -48,7 +51,9 @@ A public YouTube URL does not automatically grant permission or technical access
 - [ ] Move transcription inference into a Web Worker.
 - [ ] Implement bounded-memory chunk-by-chunk decoding and inference for long recordings.
 - [ ] Add pause/resume and persist intermediate results locally.
-- [ ] Support video containers by extracting their audio locally.
+- [x] Add local video playback and audio extraction with FFmpeg WebAssembly.
+- [x] Overlay original and translated subtitles synchronized to the video timeline.
+- [ ] Improve long-video extraction/transcription with bounded-memory chunking and cancellation.
 - [ ] Add model/device selection and optional WebGPU acceleration with WASM fallback.
 - [ ] Connect reliable automatic source-language detection to translation.
 - [ ] Benchmark speech and singing separately in Japanese, Korean, Chinese, English and Spanish.
@@ -58,7 +63,7 @@ A public YouTube URL does not automatically grant permission or technical access
 
 Whisper is a general speech recognition model, not a dedicated singing/lyrics recognizer. Music, backing vocals, instrumental-heavy sections, overlapping voices and multilingual lyrics may produce inaccurate or missing words. Translation quality varies by language pair and context; names, idioms and lyrics should be reviewed.
 
-The current prototype decodes the selected audio into memory before inference. Very long or high-resolution recordings can exceed browser/device memory. The translation worker processes transcript segments sequentially; very large transcripts may take time. This is an early local prototype, not yet a production long-video pipeline.
+The current prototype reads the selected file into memory; video audio extraction through FFmpeg WebAssembly also requires substantial temporary memory and an initial runtime download. Very long or high-resolution recordings can exceed browser/device memory. The current Whisper inference still runs on the main thread and processes the decoded audio as one request. Video playback and subtitle synchronization have been added, but browser/device compatibility and long-video behavior still need testing. The translation worker processes transcript segments sequentially; very large transcripts may take time. This is an early local prototype, not yet a production long-video pipeline.
 
 ## License and content
 
