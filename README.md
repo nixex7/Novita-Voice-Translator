@@ -1,6 +1,6 @@
 # Novita Voice Translator
 
-An independent web application for processing a YouTube video's audio, then presenting its original transcript and translated text with timestamps.
+An independent web application for processing a video or an authorized media file, then presenting its original transcript and translated text with timestamps.
 
 ## Project status
 
@@ -11,22 +11,31 @@ An independent web application for processing a YouTube video's audio, then pres
 - A processing-first workflow concept
 - Layout prepared for transcript and translation results
 
-**Important:** This repository currently contains the frontend only. It does not yet download, access, transcribe, or translate video audio. The processing backend must be designed and connected before the Process button can perform real work.
+**Stage 2: Backend research completed; implementation not yet connected.** See [BACKEND-RESEARCH.md](./BACKEND-RESEARCH.md) for the recommended architecture, YouTube access constraints, transcription provider evaluation, estimated costs and API plan.
+
+**Important:** The current website is still frontend-only. It does not yet upload, access, transcribe, or translate media. The Process button is not connected to a real processing backend.
 
 ## Planned workflow
 
-1. Submit a supported YouTube video URL.
-2. Validate that the video can legally and technically be processed.
-3. Obtain audio or an authorized transcript through a compliant provider.
+1. Submit a YouTube URL for identification, or upload a media file the user owns or is authorized to process.
+2. Validate that the selected content access route is permitted and technically supported.
+3. Obtain media through a user-authorized upload, or obtain captions through the official YouTube API when the user has permission to edit those captions.
 4. Transcribe speech and singing, preserving segment timestamps.
 5. Translate the transcript into the selected language.
 6. Display original and translated segments side by side.
 
-## Architecture
+**YouTube access note:** A public YouTube URL does not automatically grant permission to download its audio or captions. The official YouTube caption download method requires authorization from someone permitted to edit the video's captions. See [YouTube caption download documentation](https://developers.google.com/youtube/v3/docs/captions/download).
 
-- Frontend: static HTML, CSS and JavaScript (can be hosted with GitHub Pages).
-- Backend: to be selected and implemented. GitHub Pages alone cannot run audio extraction, speech recognition, or long-running media jobs.
-- Results: timestamped transcript segments, with separate original and translated text.
+## Architecture direction
+
+- **Frontend:** static HTML, CSS and JavaScript hosted with GitHub Pages.
+- **Backend candidate:** Cloudflare Workers + Workflows.
+- **Temporary media storage:** Cloudflare R2.
+- **Job metadata and progress:** Cloudflare D1.
+- **First transcription provider to benchmark:** AssemblyAI, with a replaceable provider adapter. Singing/lyrics accuracy must be tested separately; ordinary speech recognition performance does not guarantee accurate song lyrics.
+- **Long jobs:** asynchronous workflow with job IDs, progress polling, retries and persisted provider job IDs.
+
+The architecture and trade-offs are documented in [BACKEND-RESEARCH.md](./BACKEND-RESEARCH.md). These are design decisions for the next implementation stage, not features that are already deployed.
 
 ## Run locally
 
@@ -36,11 +45,13 @@ Open `index.html` in a modern browser, or serve the repository with any static H
 
 - [x] Create the initial responsive interface.
 - [x] Add YouTube URL validation and language selectors.
-- [ ] Choose a compliant audio/transcript ingestion method.
+- [x] Research a compliant ingestion approach, backend architecture and transcription provider.
+- [ ] Add authorized media upload and permission checks.
 - [ ] Implement asynchronous full-video processing jobs.
-- [ ] Add speech and singing transcription with timestamps.
+- [ ] Integrate speech transcription with timestamps.
+- [ ] Benchmark singing/lyrics recognition for Chinese, Japanese, Korean, English and Spanish.
 - [ ] Add translation and bilingual results view.
-- [ ] Add progress, errors, retry and job history.
+- [ ] Add progress, errors, retry, retention and job deletion.
 - [ ] Deploy the frontend and backend.
 
 ## Disclaimer
