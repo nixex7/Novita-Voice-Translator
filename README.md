@@ -1,42 +1,36 @@
 # Novita Voice Translator
 
-Novita Voice Translator is intended to let a user paste a YouTube link, prepare a translated transcript, then watch the embedded video with synchronized translated subtitles while keeping the original audio. It is not intended to download audio or subtitle files, and it does not provide dubbing.
+A browser prototype for watching a YouTube video with translated subtitles synchronized to playback while leaving the original audio unchanged. No dubbing, audio recording, or download controls.
 
-## Current status
+## Implemented
 
-**YouTube URL and player preview prototype**
-- Paste a YouTube watch, Shorts, live, embed, or youtu.be link.
-- Choose spoken and subtitle languages.
-- Load a privacy-enhanced embedded YouTube player preview.
-- The page clearly reports that URL-to-Whisper transcription is not active yet.
+- Loads YouTube watch, Shorts, live, embed, and youtu.be links in the official player.
+- Accepts timestamped transcript JSON. Each segment has numeric `start` and `end` times in seconds and a `text` field.
+- Translates segments in-browser with the existing Transformers.js M2M100 worker.
+- Renders translated subtitles over the video and synchronizes them with the YouTube player's playback clock, including pause and seeking.
 
-**Important technical and policy limitation**
+Example:
+```json
+[{"start":0,"end":3.5,"text":"Hello, welcome."},{"start":3.5,"end":6,"text":"How are you?"}]
+```
 
-The YouTube IFrame Player API can embed and control playback, but it does not expose the media audio stream to page JavaScript. The YouTube Data API does not provide an endpoint for retrieving the audio stream. YouTube's Developer Policies prohibit separating or isolating audio/video components and prohibit downloading, importing, caching, or storing audiovisual content without prior written approval.
+## Not yet implemented: arbitrary YouTube URL → Whisper
 
-Therefore, a public YouTube URL alone cannot currently be passed to Whisper through an official YouTube API. OAuth does not grant this capability. The previous caption-track listing and SRT-download UI has been removed because downloading existing subtitles is not the product feature requested.
+The official YouTube IFrame Player API can embed/control playback but does not expose the raw audio stream to page JavaScript. The YouTube Data API has no audio-stream endpoint. Running Whisper in WebGPU/WASM does not solve this: Whisper still requires an audio input that the browser is authorized and technically able to access.
 
-Before implementing URL-to-Whisper, the project needs prior written authorization from YouTube for the proposed audio-processing use case, or a separately licensed/authorized content source and provider that can lawfully process the supplied video URL. We will not use undocumented endpoints, scraping, stream-ripping services, or proxy workarounds.
+This prototype therefore implements the timestamped transcript → M2M100 → synchronized overlay stage. It does not scrape undocumented endpoints, extract/rip streams, record player audio, or bypass access controls. Automatic Whisper must be connected to a separately licensed/authorized audio source or enabled only after prior written authorization for the proposed processing. Review provider terms, privacy, and retention before adding a backend.
 
-## Intended processing flow after authorization
+## Intended end-to-end flow once an authorized audio source exists
 
-1. User pastes a YouTube URL and selects the output subtitle language.
-2. An authorized service processes the audio and returns timestamped speech segments.
-3. Whisper performs speech recognition (or an authorized equivalent).
-4. M2M100 translates each timestamped segment.
-5. Novita displays translated subtitles synchronized to the embedded video while preserving the original audio.
+1. User enters a YouTube URL and selects languages.
+2. An authorized source/provider supplies audio for processing and timestamped speech segments.
+3. Whisper transcribes the authorized audio.
+4. M2M100 translates each segment.
+5. The overlay follows the official YouTube player's playback clock; original audio remains unchanged.
 
-The application should not expose audio or subtitle download controls. Temporary processing, retention, privacy, and provider terms must be reviewed before enabling a backend.
+## Files and run
 
-## Repository
+- `index.html`: URL input, official player, transcript input, translation controls, synchronized overlay.
+- `translation-worker.js`: browser M2M100 worker; preserves timing fields.
 
-- `index.html`: URL input, language selection, YouTube preview, and honest capability status.
-- `translation-worker.js`: retained model-worker prototype for a future authorized transcript-translation stage; it is not currently connected to YouTube URL processing.
-
-## Run
-
-Serve the repository over HTTPS (for example with GitHub Pages) or a local HTTP server. The page uses browser JavaScript and the YouTube privacy-enhanced embed.
-
-## Project status
-
-This is a front-end prototype, not a functioning RecCloud-equivalent URL-to-subtitle service yet. Do not advertise automatic YouTube audio translation until a compliant audio-processing source has been authorized and integrated.
+Serve over HTTPS (e.g. GitHub Pages) or a local HTTP server. Full automatic URL-to-subtitle translation is not yet available and should not be advertised as working until an authorized audio-processing source is integrated and tested.
