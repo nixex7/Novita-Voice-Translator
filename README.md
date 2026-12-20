@@ -31,9 +31,9 @@ Media is read and decoded locally in the browser. Transcription and translation 
 
 Open the site over HTTPS (for example through GitHub Pages) or serve the repository with a local HTTP server. A modern browser with ES modules, Web Workers and Web Audio support is required. Keep the tab open while models load and inference runs.
 
-## YouTube access
+## YouTube URL status
 
-A public YouTube URL does not automatically grant permission or technical access to download its audio or captions. This prototype intentionally accepts a user-selected audio file instead of implementing an unofficial downloader. Official YouTube caption downloads require authorization from someone permitted to edit the video's captions: [YouTube captions.download](https://developers.google.com/youtube/v3/docs/captions/download).
+The interface now accepts a YouTube URL and can show a privacy-enhanced embedded preview. **The URL preview is not yet connected to Whisper transcription.** A webpage cannot read the audio stream inside YouTube's cross-origin iframe, and GitHub Pages cannot run a server-side audio extraction process. To transcribe a YouTube URL directly, a separate authorized audio-access backend is still required. The current working Whisper path remains the local audio/video file input. Official YouTube caption downloads require authorization from someone permitted to edit the video's captions: [YouTube captions.download](https://developers.google.com/youtube/v3/docs/captions/download).
 
 ## Models and runtime
 
@@ -57,6 +57,8 @@ A public YouTube URL does not automatically grant permission or technical access
 - [ ] Add model/device selection and optional WebGPU acceleration with WASM fallback.
 - [ ] Connect reliable automatic source-language detection to translation.
 - [ ] Benchmark speech and singing separately in Japanese, Korean, Chinese, English and Spanish.
+- [x] Add YouTube URL input and embedded preview.
+- [ ] Connect YouTube URLs to Whisper through an authorized audio-access backend; embedded playback alone cannot expose audio to the page.
 - [ ] Add authorized YouTube captions access where OAuth permissions allow it.
 
 ## Recognition and translation limitations
