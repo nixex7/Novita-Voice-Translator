@@ -33,7 +33,7 @@ Open the site over HTTPS (for example through GitHub Pages) or serve the reposit
 
 ## YouTube URL status
 
-The interface now accepts a YouTube URL and can show a privacy-enhanced embedded preview. **The URL preview is not yet connected to Whisper transcription.** A webpage cannot read the audio stream inside YouTube's cross-origin iframe, and GitHub Pages cannot run a server-side audio extraction process. To transcribe a YouTube URL directly, a separate authorized audio-access backend is still required. The current working Whisper path remains the local audio/video file input. Official YouTube caption downloads require authorization from someone permitted to edit the video's captions: [YouTube captions.download](https://developers.google.com/youtube/v3/docs/captions/download).
+The interface accepts a YouTube URL and shows a privacy-enhanced embedded preview. It also includes a browser-side Google OAuth connection using Google Identity Services and the configured Web OAuth Client ID. After the user authorizes the `youtube.force-ssl` scope, the app can identify the signed-in channel, request caption-track metadata with `captions.list`, and download an existing caption track as SRT with `captions.download` when the signed-in account has permission to edit that video's captions. The access token stays in page memory only; it is not written to local storage or sent to a Novita server. The OAuth client ID is public and is configured in the page; never add a client secret to this static site or repository.\n\n**OAuth setup:** In Google Cloud, enable YouTube Data API v3, configure the OAuth consent screen and add test users while the app is in Testing, then add `https://nixex7.github.io` as an Authorized JavaScript origin for the Web application client. The app uses the Google Identity Services token model in a popup, so it does not use a redirect URI or client secret. The `youtube.force-ssl` scope is broad and allows viewing, editing and deleting YouTube resources; the app requests it only when the user clicks Connect YouTube. Google may require OAuth verification before making a sensitive-scope app broadly available.\n\n**Important:** OAuth does not provide a way to extract the audio stream from the embedded YouTube player. Downloaded caption tracks are existing YouTube captions, not a Whisper transcription of the audio. The working Whisper path remains the local audio/video file input. A direct URL-to-Whisper feature still needs an independently authorized source of the original media file or audio; a public YouTube URL alone is not sufficient. Official caption API requirements: [captions.list](https://developers.google.com/youtube/v3/docs/captions/list) and [captions.download](https://developers.google.com/youtube/v3/docs/captions/download).
 
 ## Models and runtime
 
@@ -59,7 +59,7 @@ The interface now accepts a YouTube URL and can show a privacy-enhanced embedded
 - [ ] Benchmark speech and singing separately in Japanese, Korean, Chinese, English and Spanish.
 - [x] Add YouTube URL input and embedded preview.
 - [ ] Connect YouTube URLs to Whisper through an authorized audio-access backend; embedded playback alone cannot expose audio to the page.
-- [ ] Add authorized YouTube captions access where OAuth permissions allow it.
+- [x] Add Google OAuth connection for YouTube through Google Identity Services.\n- [x] Add authorized YouTube caption-track listing and SRT download where the signed-in account can edit captions.
 
 ## Recognition and translation limitations
 
