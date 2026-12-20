@@ -6,7 +6,7 @@ Use browser-local AI as the default processing engine. This avoids paid transcri
 
 This is a **zero provider/API bill** approach, not a guarantee that every user's hardware, bandwidth or electricity costs are zero.
 
-## Proposed components
+## Current prototype status\n\nThe repository now has a browser-local audio transcription prototype using Transformers.js with Xenova Whisper Tiny, plus a separate translation Web Worker using the quantized `huggingworld/m2m100_418M` model. The translation model repository declares an MIT license and supports 101 languages; the selected quantized ONNX files are approximately 344 MB. The UI currently requires the source language to be selected explicitly for translation. This is an early implementation: transcription still runs on the main thread, audio is decoded into memory, and video-file audio extraction, robust long-file chunking, persistence and singing benchmarks remain future work.\n\n## Proposed components
 
 ### 1. Audio transcription: whisper.cpp WebAssembly
 
